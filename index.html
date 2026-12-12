@@ -33,6 +33,19 @@
     </div>
     <div id="unity-warning"></div>
     <script>
+      // 12-12：Unity 6.7 の Web 版は、ブラウザに JSPI（WebAssembly の待ち合わせの新しい仕組み）があると使う。
+      // ところが iPhone の Safari（JSPI が入った新しい版）では、画面をさわったときに
+      // 「SuspendError: Suspending function called outside of a promising() context」で止まる。
+      // JSPI がないブラウザ用の動き（Unity がもともと用意している代わりの動き）を使わせるため、読み込む前に JSPI を隠す。
+      try {
+        if (window.WebAssembly) {
+          delete WebAssembly.promising;
+          delete WebAssembly.Suspending;
+          if (WebAssembly.promising) WebAssembly.promising = undefined;
+          if (WebAssembly.Suspending) WebAssembly.Suspending = undefined;
+        }
+      } catch (e) {}
+
       var container = document.querySelector("#unity-container");
       var canvas = document.querySelector("#unity-canvas");
       var loadingBar = document.querySelector("#unity-loading-bar");
@@ -62,7 +75,7 @@
       // 12-10：版の番号。ビルドのあと Editor/SoulsBuildStamp.cs が日時（例 20261210235900）に置き換える。
       // ゲームは公開フォルダの version.json と見比べて、新しい版が出ていたら読み込み直してもらう。
       // 下のファイルの後ろにも付けて、ブラウザが古いファイルを使い回さないようにする（大きなデータは Unity が自分で新しいか確かめるので付けない）。
-      var soulsBuild = "20261212223058";
+      var soulsBuild = "20261212224212";
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/Hexcite.loader.js?v=" + soulsBuild;
       var config = {
@@ -75,6 +88,18 @@
         productName: "SOULS（仮）",
         productVersion: "0.1.0",
         showBanner: unityShowBanner,
+        // 12-12：Unity は、ページのどこで起きたエラーでも拾って「An error occurred…」の窓を出す。
+        // iPhone で共有ボタン（ホーム画面に追加）を押すと、Safari が自分の部品をページで動かし、そこで起きた
+        // 中身のわからないエラー（"Script error."・どのファイルか不明）まで拾ってしまう。ゲームのエラーではないので、窓は出さない。
+        // true を返すと Unity は窓を出さない。ゲームのエラー（中身がわかるもの）は、今までどおり出す。
+        errorHandler: function (message, filename, lineno) {
+          var m = String(message || "");
+          if (m.indexOf("Script error.") === 0 && !filename) {
+            console.warn("ページの外から来た中身のわからないエラーなので、無視しました：" + m);
+            return true;
+          }
+          return false;
+        },
       };
 
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
