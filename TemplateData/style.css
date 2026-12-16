@@ -35,3 +35,11 @@ body { overflow: hidden; }
   border: 2px solid #888; border-radius: 3px; box-sizing: border-box;
 }
 #unity-fullscreen-button:hover { border-color: #fff; }
+
+/* 12-17：ログイン・引き継ぎ設定の本物の入力欄（index.html の #hex-login）。ゲームの欄の板の上に、透明で重ねる */
+#hex-login { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 20; }
+#hex-login .hex-login-in { position: fixed; box-sizing: border-box; margin: 0; padding: 0 0.5em; border: 0; border-radius: 0; outline: none;
+  background: transparent; color: #fff; caret-color: #fff; font-family: inherit; -webkit-appearance: none; appearance: none; }
+#hex-login .hex-login-in::placeholder { color: rgba(255, 255, 255, 0.4); }
+#hex-login .hex-login-in:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 1000px #151a2c inset; caret-color: #fff; }
+#hex-login .hex-login-hidden { left: -9999px !important; top: 0 !important; width: 1px !important; height: 1px !important; opacity: 0; pointer-events: none; }
