@@ -21,6 +21,7 @@
   <body>
     <!-- 12-17：ログイン・引き継ぎ設定の ID とパスワードだけは、本物の入力欄（ブラウザのパスワード保存・自動入力が効くように）。
          ふだんは隠してあり、ゲームが位置を決めて出す（HexBrowser.jslib の HexLogin…）。name を付けていないので、送っても値はどこへも行かない。
+         【注意】欄に name を付けないこと。method="get" なので、付けるとパスワードが URL（履歴・サーバーの記録）に出てしまう。
          ログインに成功したら、見えない iframe へ送信して、ブラウザに「保存しますか」を出してもらう（ページは読み直さない）。 -->
     <iframe name="hexLoginSink" id="hex-login-sink" tabindex="-1" aria-hidden="true" style="display:none"></iframe>
     <form id="hex-login" method="get" action="TemplateData/login-done.html" target="hexLoginSink" autocomplete="on" style="display:none">
@@ -85,7 +86,7 @@
       // 12-10：版の番号。ビルドのあと Editor/SoulsBuildStamp.cs が日時（例 20261210235900）に置き換える。
       // ゲームは公開フォルダの version.json と見比べて、新しい版が出ていたら読み込み直してもらう。
       // 下のファイルの後ろにも付けて、ブラウザが古いファイルを使い回さないようにする（大きなデータは Unity が自分で新しいか確かめるので付けない）。
-      var soulsBuild = "20261217125437";
+      var soulsBuild = "20261217160054";
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/Hexcite.loader.js?v=" + soulsBuild;
       var config = {
