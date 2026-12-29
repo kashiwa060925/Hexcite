@@ -85,19 +85,21 @@
 
       // 12-10：版の番号。ビルドのあと Editor/SoulsBuildStamp.cs が日時（例 20261210235900）に置き換える。
       // ゲームは公開フォルダの version.json と見比べて、新しい版が出ていたら読み込み直してもらう。
-      // 下のファイルの後ろにも付けて、ブラウザが古いファイルを使い回さないようにする（大きなデータは Unity が自分で新しいか確かめるので付けない）。
-      var soulsBuild = "20261228150134";
+      // 下のファイルの後ろにも付けて、ブラウザが古いファイルを使い回さないようにする。
+      // 12-28：大きなデータ（.data）にも付けた。デプロイの直後、配信のサーバーが前のデータを渡して、新しいプログラムと混ざり、止まることがあったため。
+      // productVersion にも付けるのは、前の版のデータをブラウザから消すため（Unity は、開いたときに productVersion がちがうデータを消す）。片方だけ外さないこと。
+      var soulsBuild = "20261229133138";
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/Hexcite.loader.js?v=" + soulsBuild;
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/Hexcite.data.unityweb",
+        dataUrl: buildUrl + "/Hexcite.data.unityweb?v=" + soulsBuild,
         frameworkUrl: buildUrl + "/Hexcite.framework.js.unityweb?v=" + soulsBuild,
         codeUrl: buildUrl + "/Hexcite.wasm.unityweb?v=" + soulsBuild,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "SOULS（仮）",
-        productVersion: "0.1.0",
+        productVersion: "0.1.0" + "." + soulsBuild,
         showBanner: unityShowBanner,
         // 12-12：Unity は、ページのどこで起きたエラーでも拾って「An error occurred…」の窓を出す。
         // iPhone で共有ボタン（ホーム画面に追加）を押すと、Safari が自分の部品をページで動かし、そこで起きた
